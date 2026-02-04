@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Demande d'aide – IHEC CODE LAB</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+  <h2>IHEC CODE LAB<br>Demande d’aide</h2>
+  <img src="photo.jpg" alt="IHEC CODE LAB" class="hero-img">
+
+  <select id="category" aria-label="Catégorie">
+    <option value="">Choisis une catégorie</option>
+    <option value="IT">IT</option>
+    <option value="Finance">Finance</option>
+    <option value="Autre">Autre</option>
+  </select>
+
+  <input id="name" placeholder="Ton nom">
+  <input id="team" placeholder="Nom de ton équipe">
+  <input id="table" placeholder="Numéro de table">  
+  <textarea id="problem" placeholder="Explique ton problème"></textarea>
+
+  <button onclick="sendHelp()">Demander de l’aide</button>
+  <div id="message" class="status" style="text-align:center; margin-top:10px;"></div>
+</div>
+
+<script type="module" src="app.js"></script>
+
+</body>
+</html>

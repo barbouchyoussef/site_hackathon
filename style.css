@@ -1,0 +1,239 @@
+/* Police et reset */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap');
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Montserrat', sans-serif;
+  background: linear-gradient(135deg, #0f0f0f, #1a1a1a);
+  color: white;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+} 
+
+/* Conteneur principal */
+.container {
+  background: rgba(17,17,17,0.85);
+  border: 2px solid #c40000;
+  border-radius: 14px;
+  width: 420px;
+  max-width: 90%;
+  padding: 30px;
+  box-shadow: 0 0 40px rgba(196, 0, 0, 0.5);
+}
+
+/* Titres */
+h2 {
+  text-align: center;
+  color: #c40000;
+  font-weight: 800;
+  margin-bottom: 25px;
+  letter-spacing: 1px;
+}
+
+/* Image visible (logo/photo) */
+.hero-img {
+  display: block;
+  margin: 0 auto 18px;
+  width: 160px;
+  max-width: 80%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+  border: 2px solid rgba(196,0,0,0.6);
+}
+
+/* Variante plus compacte pour la page admin */
+.admin-hero-wrap {
+  text-align: center;
+  margin-bottom: 12px;
+}
+.admin-hero {
+  width: 120px;
+  margin: 0 auto 12px;
+}
+
+/* Boutons de catégorie (alignés et stylés) */
+.category-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.category-btn {
+  padding: 8px 12px;
+  background: #222;
+  border: 1px solid #c40000;
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.category-btn.active {
+  background: #c40000;
+  color: white;
+  box-shadow: 0 6px 14px rgba(196,0,0,0.25);
+  transform: translateY(-2px);
+}
+.category-btn:hover { background: #c40000; }
+
+/* Inputs, textarea et select (uniformisés) */
+input, textarea, select {
+  width: 90%;
+  padding: 12px;
+  margin: 0 auto 14px;
+  border-radius: 8px;
+  border: none;
+  background: #1f1f1f;
+  color: white;
+  font-size: 14px;
+  display: block;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+input::placeholder, textarea::placeholder {
+  color: #aaa;
+}
+
+/* Focus commun */
+input:focus, textarea:focus, select:focus {
+  outline: 2px solid rgba(196,0,0,0.12);
+  box-shadow: 0 0 0 4px rgba(196,0,0,0.04);
+}
+
+/* Petite correction pour l'affichage de la flèche sur certains navigateurs */
+select::-ms-expand { display: none; }
+
+/* Boutons */
+button {
+  width: 100%;
+  padding: 14px;
+  background: #c40000;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover, .admin-btn:hover {
+  background: #ff1a1a;
+  transform: scale(1.03);
+}
+
+/* Liste des demandes */
+ul {
+  list-style: none;
+  padding: 0;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+li {
+  background: #1c1c1c;
+  border-left: 5px solid #c40000;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 10px;
+  box-shadow: 0 0 15px rgba(196,0,0,0.2);
+}
+
+/* Statut */
+.status {
+  font-size: 12px;
+  margin-top: 8px;
+  opacity: 0.8;
+}
+
+/* Bouton admin spécifique */
+.admin-btn {
+  margin-top: 10px;
+  background: #222;
+  border: 1px solid #c40000;
+  width: auto;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-btn:hover {
+  background: #c40000;
+  color: white;
+}
+
+/* Scrollbar custom (optionnel mais pro) */
+ul::-webkit-scrollbar {
+  width: 8px;
+}
+
+ul::-webkit-scrollbar-track {
+  background: #111;
+}
+
+ul::-webkit-scrollbar-thumb {
+  background: #c40000;
+  border-radius: 10px;
+}
+/* Fond différent pour les demandes en cours */
+li.in-progress {
+  background: #2a2a2a; /* gris foncé */
+  border-left: 5px solid #555; /* bord gauche plus discret */
+  opacity: 0.8;
+}
+/* Badge NEW */
+.new-badge {
+  display: inline-block;
+  background: #ff1a1a;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+  margin-left: 8px;
+  animation: blink 1s infinite;
+}
+
+/* En-tête de catégorie */
+.category-header {
+  background: transparent;
+  border-left: none;
+  padding: 10px 5px;
+  margin: 12px 0 6px;
+  font-size: 14px;
+  color: #ffb3b3;
+}
+
+/* Note d'affichage quand un admin est filtré par catégorie */
+.filter-note {
+  text-align: center;
+  margin-bottom: 12px;
+  color: #f8d7da;
+  font-size: 13px;
+}
+
+.category {
+  font-size: 12px;
+  color: #ddd;
+  opacity: 0.9;
+  display: inline-block;
+  margin-bottom: 6px;
+}
+
+/* Animation clignotante */
+@keyframes blink {
+  0%, 50%, 100% { opacity: 1; }
+  25%, 75% { opacity: 0; }
+}
+

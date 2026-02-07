@@ -76,7 +76,7 @@ app.post('/take', verifyAppCheck, async (req, res) => {
     }
 
     const cat = requestedCategory || hostCat;
-    const assignedGroup = cat === 'IT' ? 'Groupe Tech' : cat === 'Finance' ? 'Groupe Finance' : 'Support';
+    const assignedGroup = cat === 'IT' ? 'Groupe Tech' : cat === 'Finance' ? 'Groupe Finance' : cat === 'Other' ? 'General Support' : 'Support';
 
     const ref = admin.firestore().doc(`help_requests/${id}`);
     const snap = await ref.get();
@@ -93,3 +93,33 @@ app.post('/take', verifyAppCheck, async (req, res) => {
 });
 
 exports.api = functions.https.onRequest(app);
+
+// HTTPS Callable Function to set custom claims
+exports.addRole = functions.https.onCall(async (data, context) => {
+  // Check if the user is authenticated
+  if (!context.auth) {
+    throw new functions.https.HttpsError('unauthenticated', 'Only authenticated users can set roles.');
+  }
+
+  // Check if the authenticated user is an admin
+  const callerUid = context.auth.uid;
+  const callerUserRecord = await admin.auth().getUser(callerUid);
+  if (!callerUserRecord.customClaims || callerUserRecord.customClaims.role !== 'admin') {
+    throw new functions.https.HttpsError('permission-denied', 'Only admin users can set roles.');
+  }
+
+  const { email, role } = data;
+
+  if (!email || !role) {
+    throw new functions.https.HttpsError('invalid-argument', 'The function must be called with an email and a role.');
+  }
+
+  try {
+    const user = await admin.auth().getUserByEmail(email);
+    await admin.auth().setCustomUserClaims(user.uid, { role: role });
+    return { message: `Successfully set role '${role}' for user ${email}` };
+  } catch (error) {
+    console.error('Error setting custom claim:', error);
+    throw new functions.https.HttpsError('internal', 'Unable to set custom claim.', error.message);
+  }
+});

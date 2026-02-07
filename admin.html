@@ -2,25 +2,66 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>Admin – IHEC CODE LAB</title>
+  <title>Auth – IHEC CODE LAB</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div class="container">
-  <h2>IHEC CODE LAB - Demandes d'aide</h2>
+<div id="login-screen" class="container">
+  <h2>Auth Login</h2>
+
+  <input type="email" id="login-email" placeholder="Email" required>
+  <input type="password" id="login-password" placeholder="Password" required>
+
+  <!-- UI ONLY before login -->
+  <div class="category-filter">
+    <select id="category-select">
+      <option value="my-role" disabled>My Role (login required)</option>
+      <option value="Autre">Other</option>
+      <option value="IT">IT</option>
+      <option value="Finance">Finance</option>
+    </select>
+  </div>
+
+  <button id="login-button">Login</button>
+  <p id="login-error" style="color:red;"></p>
+</div>
+
+
+<div id="auth-screen" class="container" style="display:none;">
+  <div class="header">
+    <h2>IHEC CODE LAB - Demandes d'aide</h2>
+  </div>
   <div class="admin-hero-wrap">
     <img src="photo.jpg" alt="IHEC CODE LAB" class="hero-img admin-hero">
   </div>
   <ul id="list"></ul>
   <div id="message" class="status" style="text-align:center; margin-top:10px;"></div>
+  <button id="logout-button">Logout</button>
 </div> 
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
-import { getFirestore, collection, query, orderBy, onSnapshot, doc, updateDoc, getDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+// Import Firebase
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
-// 🔑 Configuration Firebase
+import {
+  getFirestore,
+  collection,
+  query,
+  where,
+  onSnapshot,
+  doc,
+  getDoc,
+  updateDoc
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
 const firebaseConfig = {
   apiKey: "AIzaSyDu1igm9wI7lnV4Uyts9uayhKathqLJqlY",
   authDomain: "ihec-code-lab-help.firebaseapp.com",
@@ -30,12 +71,118 @@ const firebaseConfig = {
   appId: "1:982331509311:web:c9be4c7ff224799845468a"
 };
 
-// 🔌 Initialisation Firebase (client-only)
 const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
 const db = getFirestore(app);
-let currentUnsub = null;
 
-// Fonction pour générer le HTML d’une demande (identique au précédent)
+let currentUnsub = null;
+let currentUser = null;
+
+// UI Elements
+const loginScreen = document.getElementById('login-screen');
+const authScreen = document.getElementById('auth-screen');
+const loginEmail = document.getElementById('login-email');
+const loginPassword = document.getElementById('login-password');
+const loginButton = document.getElementById('login-button');
+const loginError = document.getElementById('login-error');
+const logoutButton = document.getElementById('logout-button');
+const userEmailSpan = document.getElementById('user-email');
+const requestList = document.getElementById('list');
+const messageDiv = document.getElementById('message');
+const categorySelect = document.getElementById("category-select");
+
+localStorage.setItem("selectedCategory", "Autre");
+
+categorySelect.addEventListener("change", () => {
+  localStorage.setItem("selectedCategory", categorySelect.value);
+});
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) return;
+
+  const category = localStorage.getItem("selectedCategory");
+
+  console.log("User logged in, starting listener with category:", category);
+
+  let q;
+
+  q = query(
+      collection(db, "help_requests"),
+      where("category", "==", category) // example
+    );
+});
+
+// Authentication state observer
+onAuthStateChanged(auth, (user) => {
+  currentUser = user;
+  if (user) {
+    // User is signed in
+    loginScreen.style.display = 'none';
+    authScreen.style.display = 'block';
+    categorySelect.style.display = 'inline-block'; // Show category filter
+
+    // Get user's custom claims
+    user.getIdTokenResult().then(idTokenResult => {
+      categorySelect.value = localStorage.getItem("selectedCategory");
+      startListening(localStorage.getItem("selectedCategory"));
+    });
+
+  } else {
+    // User is signed out
+    if (currentUnsub) {
+      currentUnsub(); // Stop listening if user logs out
+      requestList.innerHTML = '';
+    }
+  }
+});
+
+// Add event listener for category filter
+categorySelect.addEventListener('change', () => {
+  if (currentUser) {
+    currentUser.getIdTokenResult().then(idTokenResult => {
+      const role = idTokenResult.claims.role;
+      startListening(categorySelect.value);
+    });
+  }
+});
+
+// Login button event
+loginButton.addEventListener('click', async () => {
+  const email = loginEmail.value;
+  const password = loginPassword.value;
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    loginError.textContent = '';
+  } catch (error) {
+    console.error("Login error:", error);
+    loginError.textContent = error.message;
+  }
+});
+
+// Logout button event
+logoutButton.addEventListener('click', async () => {
+  try {
+    // Stop Firestore listener immediately
+    if (currentUnsub) {
+      currentUnsub();
+      currentUnsub = null;
+    }
+
+    // Clear UI state
+    requestList.innerHTML = '';
+    localStorage.removeItem("selectedCategory");
+
+    // Sign out
+    await signOut(auth);
+
+    loginScreen.style.display = 'block';
+    authScreen.style.display = 'none';
+
+  } catch (error) {
+    console.error("Logout error:", error);
+  }
+});
+// Fonction pour générer le HTML d’une demande
 function renderRequest(d) {
   const button = d.status === "pending"
     ? `<button class="admin-btn" onclick="take('${d.id}')">Pris en charge</button>`
@@ -43,19 +190,9 @@ function renderRequest(d) {
 
   const liClass = d.status === "in_progress" ? "in-progress" : "";
 
-  // Badge NEW pour les demandes récentes (si createdAt est timestamp côté server)
-  let newBadge = "";
-  if (d.status === "pending" && d.createdAt?.seconds) {
-    const now = Date.now();
-    const created = d.createdAt.seconds * 1000;
-    if (now - created < 10000) { // moins de 10 secondes
-      newBadge = `<span class="new-badge">NEW</span>`;
-    }
-  }
-
   return `
     <li class="${liClass}">
-      <b> ${d.participantName}</b> ${newBadge}<br>
+      <b> ${d.participantName}</b><br>
       <small class="category">Catégorie: ${d.category || 'Autre'}</small><br>
        ${d.team} — Table ${d.table}<br><br>
        ${d.problem}<br>
@@ -65,24 +202,24 @@ function renderRequest(d) {
   `;
 }
 
-// Start listening to Firestore (real-time)
-function startListening(){
+// Start listening to Firestore (real-time) based on user's role and selected filter
+function startListening(filterCategory) {
   if (currentUnsub) currentUnsub();
-  const list = document.getElementById('list');
-  list.innerHTML = '<li class="filter-note">Chargement...</li>';
+  requestList.innerHTML = '<li class="filter-note">Chargement...</li>';
 
-  const q = query(collection(db, 'help_requests'), orderBy('createdAt','desc'));
+  let q;
+  q = query(collection(db, 'help_requests'), where('category', '==', filterCategory));
 
   currentUnsub = onSnapshot(q, snap => {
     if (snap.empty) {
-      list.innerHTML = '<li class="filter-note">Aucune demande.</li>';
+      requestList.innerHTML = '<li class="filter-note">Aucune demande pour votre catégorie.</li>';
       return;
     }
-    list.innerHTML = '';
-    snap.forEach(d => { list.innerHTML += renderRequest({ id: d.id, ...d.data() }); });
+    requestList.innerHTML = '';
+    snap.forEach(d => { requestList.innerHTML += renderRequest({ id: d.id, ...d.data() }); });
   }, err => {
     console.error(err);
-    list.innerHTML = '<li class="filter-note">Erreur de lecture Firestore.</li>';
+    requestList.innerHTML = '<li class="filter-note">Erreur de lecture Firestore.</li>';
   });
 }
 
@@ -113,6 +250,26 @@ window.take = async function (id) {
 
 // Start listening to all requests
 startListening();
+
+// Changer le statut d’une demande (direct en Firestore)
+window.take = async function (id) {
+  try {
+    const ref = doc(db, 'help_requests', id);
+    await updateDoc(ref, { status: 'in_progress' });
+
+    messageDiv.textContent = " Demande prise en charge !";
+    messageDiv.style.color = "#c40000";
+    messageDiv.style.fontWeight = "700";
+    setTimeout(() => { messageDiv.textContent = ""; }, 3000);
+
+  } catch (error) {
+    console.error(error);
+    messageDiv.textContent = " Une erreur est survenue !";
+    messageDiv.style.color = "#ff1a1a";
+    messageDiv.style.fontWeight = "700";
+    setTimeout(() => { messageDiv.textContent = ""; }, 3000);
+  }
+};
 </script>
 
 </body>
